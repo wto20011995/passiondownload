@@ -51,7 +51,7 @@
       <h2 class="text-[13px] uppercase tracking-wider text-white/50 font-medium ml-4 mb-2">播放資訊</h2>
       <div class="vibrancy-glass rounded-[28px] overflow-hidden">
         <div class="ios-list-item flex items-center justify-between p-4 px-5">
-          <label class="text-base text-white/90 font-medium">播放日期</label>
+          <label class="text-base text-white/90 font-medium">播放日期 <span class="text-[11px] text-white/30 ml-1">(HKT)</span></label>
           <input id="dateInput" type="date" 
                  class="bg-transparent text-right text-blue-400 text-base font-medium focus:outline-none w-40" />
         </div>
@@ -102,7 +102,7 @@
       { key: 'kingp', name: 'Sit down comedy', folder: '102', idPrefix: 'kingp', parts: 2, image: 'https://www.passiontimes.hk/images/tn/picon-102.jpg', schedule: [2], sample: { date: '2026-03-24', episode: 400 } },
       { key: 'acg', name: '宅文化研究', folder: '21', idPrefix: 'acg', parts: 2, image: 'https://www.passiontimes.hk/images/tn/picon-21.jpg', schedule: [2,6], sample: { date: '2026-03-24', episode: 1305 } },
       { key: 'acgp', name: '宅文化學院', folder: '104', idPrefix: 'acgp', parts: 2, image: 'https://www.passiontimes.hk/images/tn/picon-104.jpg', schedule: [5], sample: { date: '2026-03-27', episode: 399 } },
-      { key: 'laugh', name: '笑死朕', folder: '104', idPrefix: 'acgp', parts: 2, image: 'https://www.passiontimes.hk/images/tn/picon-5.jpg', schedule: [5], sample: { date: '2026-03-27', episode: 399 } },
+      { key: 'laugh', name: '笑死朕', folder: '05', idPrefix: 'king', parts: 2, image: 'https://www.passiontimes.hk/images/tn/picon-5.jpg', schedule: [5], sample: { date: '2026-03-27', episode: 793 } },
       { key: 'sport', name: '運動真理學', folder: '56', idPrefix: 'sport', parts: 2, image: 'https://www.passiontimes.hk/images/tn/picon-56.jpg', schedule: [5], sample: { date: '2026-03-27', episode: 399 } }
     ];
 
@@ -121,9 +121,14 @@
     const toast = document.getElementById('toast');
     const toastMsg = document.getElementById('toastMsg');
 
-    // 取得香港時間今天
+    // ★ 取得香港時間今天 (嚴格轉換時區，避免因為設備時區而落差一天)
     function getHKTodayString() {
-      const formatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong', year: 'numeric', month: '2-digit', day: '2-digit' });
+      const formatter = new Intl.DateTimeFormat('en-CA', { 
+        timeZone: 'Asia/Hong_Kong', 
+        year: 'numeric', 
+        month: '2-digit', 
+        day: '2-digit' 
+      });
       return formatter.format(new Date()); 
     }
 
@@ -246,6 +251,7 @@
       videoBtn.disabled = false;
       if (!selectedMediaType) selectedMediaType = 'audio';
       
+      // ★ 每次切換節目時，以香港時間的今天為起點去計算最新播放日
       const hkToday = getHKTodayString();
       enforceBroadcastDay(hkToday, true);
       calculateEpisode();
@@ -297,7 +303,7 @@
           <span>${labels[i]}</span>
           <svg class="w-4 h-4 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
         `;
-        // 直接觸發下載，不再檢查
+        // 直接觸發下載
         btn.addEventListener('click', () => handleDownload(i));
         partButtonsContainer.appendChild(btn);
       }
